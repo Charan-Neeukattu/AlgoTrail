@@ -328,10 +328,15 @@ export type ParamType =
   | 'string'
   | 'int[]'
   | 'long[]'
+  | 'double[]'
   | 'string[]'
   | 'int[][]'
+  | 'char[][]'
   | 'string[][]'
   | 'ListNode'
+  | 'CyclicListNode'
+  | 'DListNode'
+  | 'RandomNode'
   | 'TreeNode';
 
 export type ReturnType = ParamType | 'void';
@@ -345,7 +350,15 @@ export interface ProblemSignature {
   functionName: string;
   params: SignatureParam[];
   returnType: ReturnType;
-  outputComparator?: 'exact' | 'unordered-int-array' | 'float-1e-4';
+  inPlaceParamIndex?: number;
+  inputMode?: 'standard' | 'cyclic-list' | 'intersecting-lists' | 'tree-level-order';
+  outputComparator?:
+    | 'exact'
+    | 'unordered-int-array'
+    | 'unordered-nested-int-array'
+    | 'unordered-string-array'
+    | 'float-1e-4';
+  contractVersion?: number;
 }
 
 export interface TestCaseSpec {

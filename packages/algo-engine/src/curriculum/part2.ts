@@ -16,8 +16,8 @@ function item(
 export const CURRICULUM_PART_2: CurriculumProblemSpec[] = [
   // 6. Singly & Doubly Linked Lists (24 problems)
   item('linked-lists', 'Beginner: Singly Linked List Basics', 'beginner', 'sll-insert-delete', 'Singly Linked List Insertion & Deletion', 'Easy', [], 'Insert and delete nodes at head, tail, and kth position.'),
-  item('linked-lists', 'Beginner: Singly Linked List Basics', 'beginner', 'sll-length-search', 'Linked List Length & Search', 'Easy', ['sll-insert-delete'], 'Traverse nodes sequentially to compute length and find a key.'),
-  item('linked-lists', 'Beginner: Singly Linked List Basics', 'beginner', 'dll-insert-delete', 'Doubly Linked List Operations', 'Easy', ['sll-insert-delete'], 'Maintain prev and next pointers during insertion, deletion, and reversal.'),
+  item('linked-lists', 'Beginner: Singly Linked List Basics', 'beginner', 'sll-length-search', 'Length of a Singly Linked List', 'Easy', ['sll-insert-delete'], 'Traverse a singly linked list sequentially to compute its length.'),
+  item('linked-lists', 'Beginner: Singly Linked List Basics', 'beginner', 'dll-insert-delete', 'Reverse a Doubly Linked List', 'Easy', ['sll-insert-delete'], 'Swap prev and next pointers on every node to reverse a doubly linked list in-place.'),
   item('linked-lists', 'Beginner: Singly Linked List Basics', 'beginner', 'middle-linked-list', 'Middle of Linked List', 'Easy', ['sll-length-search'], 'Tortoise-and-hare fast/slow pointers locate the middle in one pass.'),
   item('linked-lists', 'Beginner: Singly Linked List Basics', 'beginner', 'reverse-linked-list', 'Reverse Linked List', 'Easy', ['sll-insert-delete'], 'Iteratively and recursively reverse next pointers in-place.'),
   item('linked-lists', 'Beginner: Singly Linked List Basics', 'beginner', 'delete-node-no-head', 'Delete Node Without Head Pointer', 'Medium', ['sll-insert-delete'], 'Copy next node value and bypass next node in O(1).'),
@@ -63,7 +63,7 @@ export const CURRICULUM_PART_2: CurriculumProblemSpec[] = [
   item('recursion-backtracking', 'Advanced: Constraint Satisfaction & Grids', 'advanced', 'word-break-backtracking', 'Word Break II (All Sentences)', 'Hard', ['palindrome-partitioning'], 'Partition string into dictionary words with memoized backtracking.'),
 
   // 8. Bit Manipulation (15 problems)
-  item('bit-manipulation', 'Beginner: Bitwise Fundamentals', 'beginner', 'check-kth-bit-set', 'Check, Set, Clear & Toggle Kth Bit', 'Easy', [], 'Use bitmasks (1 << k) for constant-time bit manipulation.'),
+  item('bit-manipulation', 'Beginner: Bitwise Fundamentals', 'beginner', 'check-kth-bit-set', 'Check if Kth Bit is Set', 'Easy', [], 'Use bitmask (1 << k) to test whether the kth bit of n is set in O(1) time.'),
   item('bit-manipulation', 'Beginner: Bitwise Fundamentals', 'beginner', 'check-power-of-two', 'Check Power of Two', 'Easy', ['check-kth-bit-set'], 'Verify n > 0 && (n & (n - 1)) == 0.'),
   item('bit-manipulation', 'Beginner: Bitwise Fundamentals', 'beginner', 'count-set-bits', 'Count Set Bits (Brian Kernighan)', 'Easy', ['check-power-of-two'], 'Repeatedly clear lowest set bit via n &= (n - 1).'),
   item('bit-manipulation', 'Beginner: Bitwise Fundamentals', 'beginner', 'swap-two-numbers-xor', 'Swap Two Numbers Without Temp Variable', 'Easy', [], 'Use three XOR operations to swap in-place.'),

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Editor, { type OnMount } from '@monaco-editor/react';
 import {
   AlertCircle,
@@ -16,6 +16,7 @@ import {
   LANGUAGE_LIST,
   LANGUAGE_REGISTRY,
   buildStarterTemplate,
+  detectDraftCompatibility,
   type AlgorithmDefinition,
 } from '@algovision/engine';
 import { useAppStore } from '@/store/useAppStore';
@@ -81,8 +82,20 @@ export function MonacoPlayground({
   const inFlightRef = useRef(false);
 
   const draftKey = `${algorithm.id}:${lang}`;
-  const hasDraft = codeDrafts[draftKey] !== undefined;
-  const currentCode = codeDrafts[draftKey] ?? getStarterForLang(algorithm, lang);
+  const rawDraft = codeDrafts[draftKey];
+  const hasDraft = rawDraft !== undefined;
+  const draftCompat = hasDraft ? detectDraftCompatibility(algorithm, lang, rawDraft) : null;
+
+  useEffect(() => {
+    if (hasDraft && draftCompat?.status === 'auto-upgrade') {
+      clearCodeDraft(algorithm.id, lang);
+    }
+  }, [algorithm.id, lang, hasDraft, draftCompat?.status, clearCodeDraft]);
+
+  const currentCode =
+    hasDraft && draftCompat?.status !== 'auto-upgrade'
+      ? rawDraft
+      : getStarterForLang(algorithm, lang);
   const formattingSupported = isFormattingSupported(lang);
 
   const handleMount: OnMount = (editor, monaco) => {
@@ -343,6 +356,22 @@ export function MonacoPlayground({
           </Button>
         </div>
       </div>
+
+      {draftCompat?.status === 'incompatible-user-code' && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-accent-amber/40 bg-accent-amber/10 px-3 py-2 text-xs text-accent-amber"
+        >
+          <span>
+            This problem&apos;s function contract was updated to{' '}
+            <code className="font-mono font-semibold">{draftCompat.expectedSignatureLabel}</code>.
+            Your saved draft is preserved below.
+          </span>
+          <Button variant="outline" size="sm" onClick={handleReset}>
+            Update to New Template
+          </Button>
+        </div>
+      )}
 
       {formatError && (
         <div

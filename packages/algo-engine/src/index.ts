@@ -2,6 +2,7 @@ export * from './types';
 export * from './traceUtils';
 export * from './languages';
 export * from './signatures';
+export * from './contracts';
 export * from './harness';
 export * from './registry';
 export * from './curriculum';
