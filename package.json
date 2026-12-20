@@ -1,0 +1,21 @@
+{
+  "name": "algovision-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AlgoVision AI — Learn. Visualize. Code. Master Algorithms.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm --workspace=packages/algo-engine run build && npm --workspace=apps/api run build && npm --workspace=apps/web run build",
+    "test": "npm --workspace=packages/algo-engine run test && npm --workspace=apps/api run test && npm --workspace=apps/web run test",
+    "typecheck": "npm --workspace=packages/algo-engine run typecheck && npm --workspace=apps/api run typecheck && npm --workspace=apps/web run typecheck",
+    "admin:promote": "npm --workspace=apps/api run admin:promote --"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}

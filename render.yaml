@@ -1,0 +1,58 @@
+services:
+  - type: web
+    name: algotrail-api
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci && npm --workspace=apps/api run build
+    startCommand: npm --workspace=apps/api run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGIN
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: JWT_ACCESS_EXPIRES_IN
+        value: 15m
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: 7d
+      - key: EXECUTION_PROVIDER
+        value: onlinecompiler
+      - key: ONLINECOMPILER_API_URL
+        value: https://api.onlinecompiler.io
+      - key: ONLINECOMPILER_API_KEY
+        sync: false
+      - key: ONLINECOMPILER_MONTHLY_QUOTA
+        value: "100000"
+      - key: ONLINECOMPILER_MAX_CONCURRENT
+        value: "4"
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: smtp
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: OTP_HMAC_SECRET
+        sync: false
+      - key: OTP_EXPIRY_MINUTES
+        value: "5"
+      - key: OTP_RESEND_COOLDOWN_SECONDS
+        value: "60"
+      - key: OTP_MAX_ATTEMPTS
+        value: "5"
