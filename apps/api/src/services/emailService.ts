@@ -83,6 +83,12 @@ export class ConfiguredEmailSender implements EmailSender {
           !this.env.RESEND_API_KEY.includes('your-')
       );
     }
+    if (this.env.EMAIL_PROVIDER === 'brevo') {
+      return Boolean(
+        this.env.BREVO_API_KEY?.trim() &&
+          (this.env.BREVO_FROM?.trim() || this.env.SMTP_USER?.trim())
+      );
+    }
     return Boolean(
       this.env.SMTP_HOST?.trim() &&
         this.env.SMTP_USER?.trim() &&
@@ -94,7 +100,12 @@ export class ConfiguredEmailSender implements EmailSender {
     if (!this.isConfigured()) {
       if (this.env.EMAIL_PROVIDER === 'resend') {
         throw new EmailNotConfiguredError(
-          'Email OTP service is not configured. Set RESEND_API_KEY and RESEND_FROM in your .env file (or switch EMAIL_PROVIDER=smtp with SMTP_* settings).'
+          'Email OTP service is not configured. Set RESEND_API_KEY and RESEND_FROM in your .env file (or switch EMAIL_PROVIDER=brevo or smtp).'
+        );
+      }
+      if (this.env.EMAIL_PROVIDER === 'brevo') {
+        throw new EmailNotConfiguredError(
+          'Brevo email service is not configured. Set BREVO_API_KEY and BREVO_FROM in your environment variables.'
         );
       }
       throw new EmailNotConfiguredError(
@@ -103,6 +114,36 @@ export class ConfiguredEmailSender implements EmailSender {
     }
 
     const { subject, text, html } = buildOtpEmailContent(params);
+
+    if (this.env.EMAIL_PROVIDER === 'brevo') {
+      const senderRaw = (this.env.BREVO_FROM ?? this.env.SMTP_USER ?? '').trim();
+      const angleMatch = senderRaw.match(/^(.*)<([^>]+)>$/);
+      const senderName = angleMatch ? angleMatch[1]!.trim().replace(/^"|"$/g, '') : 'AlgoTrail';
+      const senderEmail = angleMatch ? angleMatch[2]!.trim() : senderRaw;
+
+      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': this.env.BREVO_API_KEY!.trim(),
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: senderName || 'AlgoTrail', email: senderEmail },
+          to: [{ email: params.to, name: params.name || 'Learner' }],
+          subject,
+          textContent: text,
+          htmlContent: html,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+
+      if (!response.ok) {
+        const errBody = await response.text().catch(() => '');
+        throw new Error(`Brevo API error (${response.status}): ${errBody.slice(0, 240)}`);
+      }
+      return;
+    }
 
     if (this.env.EMAIL_PROVIDER === 'resend') {
       const response = await fetch('https://api.resend.com/emails', {
@@ -118,6 +159,7 @@ export class ConfiguredEmailSender implements EmailSender {
           text,
           html,
         }),
+        signal: AbortSignal.timeout(10000),
       });
 
       if (!response.ok) {
@@ -131,6 +173,9 @@ export class ConfiguredEmailSender implements EmailSender {
       host: this.env.SMTP_HOST,
       port: this.env.SMTP_PORT ?? 587,
       secure: (this.env.SMTP_PORT ?? 587) === 465,
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
       auth: {
         user: this.env.SMTP_USER,
         pass: this.env.SMTP_PASS,
